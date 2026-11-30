@@ -1,0 +1,6 @@
+pandas
+requests
+pytest
+numpy
+matplotlib
+scipy
