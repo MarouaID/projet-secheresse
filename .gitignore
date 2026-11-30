@@ -1,3 +1,10 @@
 .venv/
 data/raw/
 __pycache__/
+.pytest_cache/
+
+# Donnees calculees : elles vont sur le Drive de l'equipe, pas sur GitHub
+data/processed/
+
+# Ancienne version NASA POWER, gardee seulement en local
+archive/
