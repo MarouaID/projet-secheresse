@@ -5,8 +5,8 @@ radiation, evaporation) — same as the 1981-2025 script.
 Exports a single CSV to Google Drive: era5land_haouz_monthly_1950_2025.csv
 
 Usage:
-    python scripts/era5/monthly/extract_era5_1950_2025.py
-    python scripts/era5/monthly/extract_era5_1950_2025.py --start_year 1950 --end_year 2025
+    python scripts/extraction/1950_2025/moyenne/monthly/era5_1950_2025_moyenne_monthly.py
+    python scripts/extraction/1950_2025/moyenne/monthly/era5_1950_2025_moyenne_monthly.py --start_year 1950 --end_year 2025
 """
 
 import argparse
@@ -15,7 +15,7 @@ from pathlib import Path
 
 import ee
 
-sys.path.append(str(Path(__file__).resolve().parents[3]))
+sys.path.append(str(Path(__file__).resolve().parents[5]))
 from scripts.gee_connection import connect, get_haouz_asset
 
 MEAN_BANDS = [

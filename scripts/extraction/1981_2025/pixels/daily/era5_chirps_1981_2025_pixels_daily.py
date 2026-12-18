@@ -9,8 +9,8 @@ in drought studies over Morocco. Having both allows direct comparison.
 Exports one CSV per year to Google Drive under DroughtProject_ERA5Land_CHIRPS/.
 
 Usage:
-    python scripts/era5/extract_era5_with_chirps.py --year 1981
-    python scripts/era5/extract_era5_with_chirps.py --year 1981 --end_year 2025
+    python scripts/extraction/1981_2025/pixels/daily/era5_chirps_1981_2025_pixels_daily.py --year 1981
+    python scripts/extraction/1981_2025/pixels/daily/era5_chirps_1981_2025_pixels_daily.py --year 1981 --end_year 2025
 """
 
 import argparse
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import ee
 
-sys.path.append(str(Path(__file__).resolve().parents[2]))
+sys.path.append(str(Path(__file__).resolve().parents[5]))
 from scripts.gee_connection import connect, get_haouz_asset
 
 # ==========================================

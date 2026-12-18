@@ -8,8 +8,8 @@ Aggregation rules:
     - MEAN : everything else (temperature, wind, pressure, soil water)
 
 Usage:
-    python scripts/era5/monthly/extract_era5_monthly.py
-    python scripts/era5/monthly/extract_era5_monthly.py --start_year 1981 --end_year 2025
+    python scripts/extraction/1981_2025/moyenne/monthly/era5_1981_2025_moyenne_monthly.py
+    python scripts/extraction/1981_2025/moyenne/monthly/era5_1981_2025_moyenne_monthly.py --start_year 1981 --end_year 2025
 """
 
 import argparse
@@ -18,7 +18,7 @@ from pathlib import Path
 
 import ee
 
-sys.path.append(str(Path(__file__).resolve().parents[3]))
+sys.path.append(str(Path(__file__).resolve().parents[5]))
 from scripts.gee_connection import connect, get_haouz_asset
 
 # ==========================================

@@ -4,8 +4,8 @@ Each row = 1 pixel x 1 month, with LAT/LON coordinates.
 Exports a single CSV to Google Drive: era5land_haouz_pixels_monthly_1950_2025_v2.csv
 
 Usage:
-    python scripts/extraction/1950_2025/haouz_pixels/monthly/extract_era5_pixels_monthly.py
-    python scripts/extraction/1950_2025/haouz_pixels/monthly/extract_era5_pixels_monthly.py --start_year 1950 --end_year 2025
+    python scripts/extraction/1950_2025/pixels/monthly/era5_1950_2025_pixels_monthly.py
+    python scripts/extraction/1950_2025/pixels/monthly/era5_1950_2025_pixels_monthly.py --start_year 1950 --end_year 2025
 """
 
 import argparse

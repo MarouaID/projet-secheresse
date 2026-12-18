@@ -188,7 +188,7 @@ Avant d'extraire les données, chaque membre doit créer l'asset `haouz_boundary
 
 Deux options selon le besoin :
 
-**Option A — Données journalières** (une tâche par année, CSV séparés)
+**Option A — Données journalières** (une seule tâche, un seul CSV)
 
 Utile si vous avez besoin de la résolution journalière pour des analyses spécifiques.
 
@@ -212,21 +212,21 @@ Utile si vous avez besoin de la résolution journalière pour des analyses spéc
 | SSRD_J_M2 | surface_solar_radiation_downwards_sum | somme |
 
 ```bash
-# Une seule année
-python scripts/era5/extract_era5.py --year 1981
+# Toute la période 1981-2025 (une seule tâche GEE)
+python scripts/extraction/1981_2025/moyenne/daily/era5_1981_2025_moyenne_daily.py
 
-# Toutes les années d'un coup (45 tâches GEE lancées en parallèle)
-python scripts/era5/extract_era5.py --year 1981 --end_year 2025
+# Une seule année
+python scripts/extraction/1981_2025/moyenne/daily/era5_1981_2025_moyenne_daily.py --start_year 1981 --end_year 1981
 ```
 
-Fichiers produits dans Google Drive : `DroughtProject_ERA5Land/era5land_haouz_{year}.csv`
+Fichier produit dans Google Drive : `DroughtProject_ERA5Land/era5land_haouz_moyenne_daily_1981_2025.csv`
 
 **Option B — Données mensuelles (recommandée)** (une seule tâche, un seul CSV)
 
-C'est le dataset principal du projet. Les données sont agrégées par mois sur toute la période 1981-2025, ce qui donne ~528 lignes et 16 colonnes. Les précipitations, l'évaporation et le rayonnement sont sommés sur le mois ; toutes les autres variables sont moyennées.
+C'est le dataset principal du projet. Les données sont agrégées par mois sur toute la période 1981-2025, ce qui donne 540 lignes et 16 colonnes. Les précipitations, l'évaporation et le rayonnement sont sommés sur le mois ; toutes les autres variables sont moyennées.
 
 ```bash
-python scripts/era5/monthly/extract_era5_monthly.py
+python scripts/extraction/1981_2025/moyenne/monthly/era5_1981_2025_moyenne_monthly.py
 ```
 
 Fichier produit dans Google Drive : `DroughtProject_ERA5Land/era5land_haouz_monthly_1981_2025.csv`

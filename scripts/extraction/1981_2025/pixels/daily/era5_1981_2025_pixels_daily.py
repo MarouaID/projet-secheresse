@@ -4,8 +4,8 @@ Each row = 1 pixel x 1 day, with LAT/LON coordinates.
 Exports one CSV per year to Google Drive under DroughtProject_ERA5Land/.
 
 Usage:
-    python scripts/extraction/1981_2025/haouz_pixels/daily/extract_era5_pixels_daily.py --year 1981
-    python scripts/extraction/1981_2025/haouz_pixels/daily/extract_era5_pixels_daily.py --year 1981 --end_year 2025
+    python scripts/extraction/1981_2025/pixels/daily/era5_1981_2025_pixels_daily.py --year 1981
+    python scripts/extraction/1981_2025/pixels/daily/era5_1981_2025_pixels_daily.py --year 1981 --end_year 2025
 """
 
 import argparse
@@ -70,9 +70,9 @@ def export_year(year, geometry, era5):
 
     task = ee.batch.Export.table.toDrive(
         collection=daily_samples,
-        description=f"ERA5Land_Haouz_pixels_{year}",
+        description=f"ERA5Land_Haouz_pixels_1981_{year}",
         folder="DroughtProject_ERA5Land",
-        fileNamePrefix=f"era5land_haouz_pixels_{year}",
+        fileNamePrefix=f"era5land_haouz_pixels_1981_{year}",
         fileFormat="CSV",
         selectors=["DATE", "LAT", "LON"] + OUTPUT_NAMES,
     )

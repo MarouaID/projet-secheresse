@@ -1,11 +1,13 @@
 """
-ERA5-Land daily extraction for the Haouz plain.
-Exports one CSV per year to Google Drive under DroughtProject_ERA5Land/.
-Once done, download the CSVs manually into data/raw/era5/.
+ERA5-Land daily extraction, spatial mean over the Haouz plain (1950-2025).
+Each row = 1 day, one value for the whole Haouz (no LAT/LON).
+Exports a single CSV to Google Drive: era5land_haouz_moyenne_daily_1950_2025.csv
+
+Units are the raw ERA5-Land ones (K, m, J/m2, Pa): conversion is done in cleaning.
 
 Usage:
-    python scripts/era5/extract_era5.py --year 1981
-    python scripts/era5/extract_era5.py --year 1981 --end_year 2025
+    python scripts/extraction/1950_2025/moyenne/daily/era5_1950_2025_moyenne_daily.py
+    python scripts/extraction/1950_2025/moyenne/daily/era5_1950_2025_moyenne_daily.py --start_year 1950 --end_year 2025
 """
 
 import argparse
@@ -14,138 +16,76 @@ from pathlib import Path
 
 import ee
 
-sys.path.append(str(Path(__file__).resolve().parents[2]))
+sys.path.append(str(Path(__file__).resolve().parents[5]))
 from scripts.gee_connection import connect, get_haouz_asset
 
-# ==========================================
-# 4. SELECTION DES PARAMETRES
-# ==========================================
-
 BANDS = [
-    "temperature_2m",
-    "temperature_2m_max",
-    "temperature_2m_min",
-    "dewpoint_temperature_2m",
-    "total_precipitation_sum",
-    "potential_evaporation_sum",
-    "u_component_of_wind_10m",
-    "v_component_of_wind_10m",
-    "surface_pressure",
-    "volumetric_soil_water_layer_1",
-    "volumetric_soil_water_layer_2",
-    "volumetric_soil_water_layer_3",
-    "volumetric_soil_water_layer_4",
+    "temperature_2m", "temperature_2m_max", "temperature_2m_min",
+    "dewpoint_temperature_2m", "total_precipitation_sum",
+    "potential_evaporation_sum", "u_component_of_wind_10m",
+    "v_component_of_wind_10m", "surface_pressure",
+    "volumetric_soil_water_layer_1", "volumetric_soil_water_layer_2",
+    "volumetric_soil_water_layer_3", "volumetric_soil_water_layer_4",
     "surface_solar_radiation_downwards_sum",
 ]
 
 OUTPUT_NAMES = [
-    "T2M_K",
-    "T2M_MAX_K",
-    "T2M_MIN_K",
-    "T2M_DEW_K",
-    "TP_M",
-    "PET_M",
-    "U10",
-    "V10",
-    "PS_PA",
-    "SWVL1",
-    "SWVL2",
-    "SWVL3",
-    "SWVL4",
-    "SSRD_J_M2",
+    "T2M_K", "T2M_MAX_K", "T2M_MIN_K", "T2M_DEW_K",
+    "TP_M", "PET_M", "U10", "V10", "PS_PA",
+    "SWVL1", "SWVL2", "SWVL3", "SWVL4", "SSRD_J_M2",
 ]
 
-SELECTORS = ["DATE"] + OUTPUT_NAMES
 
+def build_daily_mean(era5, geometry, start_year, end_year):
 
-# ==========================================
-# 5. VERIFIER LES BANDES DISPONIBLES
-# ==========================================
-
-def check_bands(era5: ee.ImageCollection) -> None:
-    available = ee.Image(era5.first()).bandNames().getInfo()
-    missing = [b for b in BANDS if b not in available]
-    if missing:
-        raise ValueError(f"Bandes indisponibles dans ERA5-Land : {missing}")
-    print("Les 14 bandes sont disponibles.")
-
-
-# ==========================================
-# 6. EXTRACTION PAR ANNEE
-# ==========================================
-
-def export_year(year: int, geometry: ee.Geometry, era5: ee.ImageCollection) -> None:
-
-    print(f"Preparation de {year}...")
-
-    start = ee.Date.fromYMD(year, 1, 1)
-    end = start.advance(1, "year")
-
-    collection = era5.filterDate(start, end).select(BANDS, OUTPUT_NAMES)
-
-    number_images = collection.size().getInfo()
-    print("Images quotidiennes :", number_images)
-
-    if number_images == 0:
-        print("Aucune donnee disponible.")
-        return
-
-    projection = ee.Image(collection.first()).select(0).projection()
-    image_list = collection.toList(number_images)
-
-    def extract_image(image):
-        image = ee.Image(image)
-        date = ee.Date(image.get("system:time_start")).format("YYYY-MM-dd")
-        samples = image.sample(
-            region=geometry,
-            projection=projection,
-            geometries=True,
-            dropNulls=True,
-            tileScale=4,
-        )
-
-        def add_metadata(feature):
-            coords = feature.geometry().coordinates()
-            return feature.set({"DATE": date, "LON": coords.get(0), "LAT": coords.get(1)})
-
-        return samples.map(add_metadata)
-
-    daily_samples = ee.FeatureCollection(image_list.map(extract_image)).flatten()
-
-    task = ee.batch.Export.table.toDrive(
-        collection=daily_samples,
-        description=f"ERA5Land_Haouz_{year}",
-        folder="DroughtProject_ERA5Land",
-        fileNamePrefix=f"era5land_haouz_{year}",
-        fileFormat="CSV",
-        selectors=["DATE", "LAT", "LON"] + OUTPUT_NAMES,
+    collection = (
+        era5.filterDate(f"{start_year}-01-01", f"{end_year + 1}-01-01")
+        .select(BANDS, OUTPUT_NAMES)
     )
 
-    task.start()
-    print(f"Export lance pour {year} — Task ID : {task.id}")
+    def process_day(image):
+        # Sans "scale" : GEE utilise la grille native ERA5-Land de l'image
+        stats = image.reduceRegion(
+            reducer=ee.Reducer.mean(),
+            geometry=geometry,
+            maxPixels=1e9,
+        )
+        return ee.Feature(None, stats).set("DATE", image.date().format("YYYY-MM-dd"))
+
+    return ee.FeatureCollection(collection.map(process_day))
 
 
-# ==========================================
-# 7. POINT D'ENTREE
-# ==========================================
-
-def main():
-    parser = argparse.ArgumentParser(description="Extract ERA5-Land data for the Haouz plain.")
-    parser.add_argument("--year",     type=int, required=True, help="Start year (ex: 1981)")
-    parser.add_argument("--end_year", type=int, default=None,  help="End year inclusive (ex: 2025). If omitted, only --year is exported.")
-    args = parser.parse_args()
-
+def export_daily(start_year, end_year):
     connect()
     print("Connexion GEE reussie.")
 
     geometry = ee.FeatureCollection(get_haouz_asset()).geometry()
-    era5 = ee.ImageCollection("ECMWF/ERA5_LAND/DAILY_AGGR")
+    era5     = ee.ImageCollection("ECMWF/ERA5_LAND/DAILY_AGGR")
 
-    check_bands(era5)
+    print(f"Construction moyenne journaliere {start_year}-{end_year}...")
 
-    end_year = args.end_year if args.end_year else args.year
-    for year in range(args.year, end_year + 1):
-        export_year(year, geometry, era5)
+    fc       = build_daily_mean(era5, geometry, start_year, end_year)
+    filename = f"era5land_haouz_moyenne_daily_{start_year}_{end_year}"
+
+    task = ee.batch.Export.table.toDrive(
+        collection=fc,
+        description=filename,
+        folder="DroughtProject_ERA5Land",
+        fileNamePrefix=filename,
+        fileFormat="CSV",
+        selectors=["DATE"] + OUTPUT_NAMES,
+    )
+    task.start()
+    print(f"Export lance — Task ID : {task.id}")
+    print(f"Fichier : DroughtProject_ERA5Land/{filename}.csv")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--start_year", type=int, default=1950)
+    parser.add_argument("--end_year",   type=int, default=2025)
+    args = parser.parse_args()
+    export_daily(args.start_year, args.end_year)
 
 
 if __name__ == "__main__":

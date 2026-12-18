@@ -12,7 +12,7 @@ Conversions applied:
 Output: data/processed/era5land_haouz_monthly_clean.csv
 
 Usage:
-    python scripts/era5/cleaning/clean_era5_monthly.py
+    python scripts/cleaning/1981_2025/moyenne/clean_moyenne.py
 """
 
 from pathlib import Path

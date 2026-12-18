@@ -10,8 +10,8 @@ ERA5-Land precipitation (TP_ERA5_MM) is kept for comparison with CHIRPS.
 Exports a single CSV: era5land_chirps_haouz_monthly_{start}_{end}.csv
 
 Usage:
-    python scripts/era5/monthly/extract_era5_chirps_monthly.py
-    python scripts/era5/monthly/extract_era5_chirps_monthly.py --start_year 1981 --end_year 2025
+    python scripts/extraction/1981_2025/moyenne/monthly/era5_chirps_1981_2025_moyenne_monthly.py
+    python scripts/extraction/1981_2025/moyenne/monthly/era5_chirps_1981_2025_moyenne_monthly.py --start_year 1981 --end_year 2025
 """
 
 import argparse
@@ -20,7 +20,7 @@ from pathlib import Path
 
 import ee
 
-sys.path.append(str(Path(__file__).resolve().parents[3]))
+sys.path.append(str(Path(__file__).resolve().parents[5]))
 from scripts.gee_connection import connect, get_haouz_asset
 
 # ==========================================

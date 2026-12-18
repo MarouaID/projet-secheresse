@@ -1,11 +1,11 @@
 """
-ERA5-Land daily extraction per pixel for the Haouz plain (1981-2025).
+ERA5-Land daily extraction per pixel for the Haouz plain (1950-2025).
 Each row = 1 pixel x 1 day, with LAT/LON coordinates.
 Exports one CSV per year to Google Drive under DroughtProject_ERA5Land/.
 
 Usage:
-    python scripts/extraction/1981_2025/haouz_pixels/daily/extract_era5_pixels_daily.py --year 1981
-    python scripts/extraction/1981_2025/haouz_pixels/daily/extract_era5_pixels_daily.py --year 1981 --end_year 2025
+    python scripts/extraction/1950_2025/pixels/daily/era5_1950_2025_pixels_daily.py --year 1950
+    python scripts/extraction/1950_2025/pixels/daily/era5_1950_2025_pixels_daily.py --year 1950 --end_year 2025
 """
 
 import argparse
